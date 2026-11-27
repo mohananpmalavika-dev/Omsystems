@@ -1,7 +1,7 @@
 "use client";
 
 import { FieldVisual } from "@/components/field-visual";
-import { AlertTriangle, ArrowLeft, Building2, Camera, Shield, ShieldCheck, Users, Server } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Building2, Camera, Shield, ShieldCheck, Users, Server, Plus, FolderTree } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppLayout } from "@/components/app-layout";
@@ -44,6 +44,7 @@ function AdminWorkspace() {
   >("loading");
   const [organizationError, setOrganizationError] = useState<string | null>(null);
   const [canCreateRoot, setCanCreateRoot] = useState(false);
+  const [creatingOrg, setCreatingOrg] = useState(false);
 
   useEffect(() => {
     checkOrganizationExists();
@@ -314,10 +315,31 @@ function AdminWorkspace() {
       <section className="admin-panel">
         {tab === "organization" ? (
           <>
-            <div className="admin-panel-heading">
+            <div className="admin-panel-heading" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
               <div>
                 <h2>Company structure</h2>
                 <p>Company → Head Office → Zone → Region → Area → Branch</p>
+              </div>
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <a
+                  href="/admin/organization"
+                  className="btn btn-secondary"
+                  style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", fontSize: "0.8125rem" }}
+                >
+                  <FolderTree size={15} /> Full Hierarchy & Roles
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setParentNode(undefined);
+                    setInitialNodeType("company");
+                    setCreatingOrg(true);
+                  }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", fontSize: "0.8125rem" }}
+                >
+                  <Plus size={15} /> Add Organization
+                </button>
               </div>
             </div>
             <OrganizationTree
@@ -343,13 +365,17 @@ function AdminWorkspace() {
         )}
       </section>
 
-      {(parentNode || editNode) && (
+      {(parentNode || editNode || creatingOrg) && (
         <OrgNodeForm
           parentNode={parentNode as any}
           editNode={editNode}
-          initialNodeType={initialNodeType}
-          onSuccess={refresh}
+          initialNodeType={initialNodeType ?? (creatingOrg ? "company" : undefined)}
+          onSuccess={() => {
+            setCreatingOrg(false);
+            refresh();
+          }}
           onCancel={() => {
+            setCreatingOrg(false);
             setParentNode(undefined);
             setInitialNodeType(undefined);
             setEditNode(undefined);

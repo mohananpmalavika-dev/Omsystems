@@ -243,6 +243,7 @@ export const navigation: NavGroup[] = [
     icon: Settings,
     items: [
       { label: "Administration", href: "/admin", icon: Settings },
+      { label: "Organization & Hierarchy", href: "/admin/organization", icon: Building2 },
       { label: "Shared edge agents", href: "/admin/edge-agent-branches", icon: Network },
     ],
   },

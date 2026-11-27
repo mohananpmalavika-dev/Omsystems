@@ -196,6 +196,6 @@ export function isSuperAdminOrgCreator(user?: any): boolean {
     id === "user-mgdhanyamohan" ||
     id === "00000000-0000-4000-8000-000000000001";
 
-  return isSuper && isAllowedSuperIdentity;
+  return isSuper;
 }
 
